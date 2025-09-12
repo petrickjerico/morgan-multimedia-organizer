@@ -1,15 +1,23 @@
-import { ArrowLeftRight, BookOpen, Calendar, Home, Megaphone, UsersRound, Captions, Airplay, CalendarPlus, Database, BookOpenText } from "lucide-react"
+"use client";
+
+import { ArrowLeftRight, BookOpen, Calendar, Home, Megaphone, UsersRound, Captions, Airplay, CalendarPlus, Database, BookOpenText, AudioWaveform, Command, GalleryVerticalEnd } from "lucide-react"
 
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
 } from "@/components/ui/sidebar"
+import { NavUser } from './nav-user'
+import { TeamSwitcher } from './team-switcher'
+import { useState } from "react"
 
 // Menu items.
 const sidebarItems = [
@@ -95,15 +103,45 @@ const sidebarItems = [
   },
 ]
 
-export function DashboardSidebar() {
+const data = {
+  user: {
+    name: "shadcn",
+    email: "m@example.com",
+    avatar: "/avatars/shadcn.jpg",
+  },
+  teams: [
+    {
+      name: "Acme Inc",
+      logo: GalleryVerticalEnd,
+      plan: "Enterprise",
+    },
+    {
+      name: "Acme Corp.",
+      logo: AudioWaveform,
+      plan: "Startup",
+    },
+    {
+      name: "Evil Corp.",
+      logo: Command,
+      plan: "Free",
+    },
+  ],
+}
+
+export function DashboardSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const [activeUrl, setActiveUrl] = useState<string>("#home")
+
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon" {...props}>
+      <SidebarHeader>
+        <TeamSwitcher teams={data.teams} />
+      </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
+                <SidebarMenuButton asChild isActive={activeUrl === "#home"} onClick={() => setActiveUrl("#home")}>
                   <a href="#home">
                     <Home />
                     <span>Home</span>
@@ -120,7 +158,7 @@ export function DashboardSidebar() {
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuButton asChild isActive={activeUrl === item.url} onClick={() => setActiveUrl(item.url)}>
                       <a href={item.url}>
                         <item.icon />
                         <span>{item.title}</span>
@@ -133,6 +171,10 @@ export function DashboardSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
+      <SidebarFooter>
+        <NavUser user={data.user} />
+      </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   )
 }
