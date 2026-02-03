@@ -33,7 +33,7 @@ import {
 import { NavUser } from './nav-user'
 import { TeamSwitcher } from './team-switcher'
 import { useState } from 'react'
-import { Button } from './ui/button'
+import { Button } from '@/components/ui/button'
 
 // Menu items.
 const sidebarItems = [
