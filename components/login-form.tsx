@@ -1,56 +1,109 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import {
+	Field,
+	FieldDescription,
+	FieldGroup,
+	FieldLabel,
+	FieldSeparator,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { zodResolver } from "@hookform/resolvers/zod"
 import Image from "next/image"
-import { H1Text, ParagraphText } from "./typography"
+import type * as React from "react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import * as z from "zod"
+
+const formSchema = z.object({
+	email: z
+		.string()
+		.min(5, "Email must be at least 5 characters.")
+		.max(32, "Email must be at most 32 characters."),
+	password: z
+		.string()
+		.min(8, "Password must be at least 8 characters.")
+		.max(32, "Password must be at most 32 characters."),
+})
 
 export function LoginForm({
 	className,
 	...props
 }: React.ComponentProps<"div">) {
+	const form = useForm<z.infer<typeof formSchema>>({
+		resolver: zodResolver(formSchema),
+		defaultValues: {
+			email: "",
+			password: "",
+		},
+	})
+
+	const onSubmit = (data: z.infer<typeof formSchema>) => {
+		toast("You submitted the following values:", {
+			description: (
+				<pre className="mt-2 w-[320px] overflow-x-auto rounded-md bg-code p-4 text-code-foreground">
+					<code>{JSON.stringify(data, null, 2)}</code>
+				</pre>
+			),
+			position: "bottom-right",
+			classNames: {
+				content: "flex flex-col gap-2",
+			},
+			style: {
+				"--border-radius": "calc(var(--radius)  + 4px)",
+			} as React.CSSProperties,
+		})
+	}
 	return (
 		<div className={cn("flex flex-col gap-6", className)} {...props}>
 			<Card className="overflow-hidden p-0">
 				<CardContent className="grid p-0 md:grid-cols-2">
-					<form className="p-6 md:p-8">
-						<div className="flex flex-col gap-6">
-							<div className="flex flex-col items-center text-center">
-								<H1Text>Welcome back</H1Text>
-								<ParagraphText>Login to your Acme Inc account</ParagraphText>
+					<form
+						className="p-6 md:p-8"
+						id="login-form"
+						onSubmit={form.handleSubmit(onSubmit)}
+					>
+						<FieldGroup>
+							<div className="flex flex-col items-center gap-2 text-center">
+								<h1 className="text-2xl font-bold">Welcome back</h1>
+								<p className="text-balance text-muted-foreground">
+									Login to your Acme Inc account
+								</p>
 							</div>
-							<div className="grid gap-3">
-								<Label htmlFor="email">Email</Label>
+							<Field>
+								<FieldLabel htmlFor="email">Email</FieldLabel>
 								<Input
 									id="email"
 									type="email"
 									placeholder="m@example.com"
 									required
 								/>
-							</div>
-							<div className="grid gap-3">
+							</Field>
+							<Field>
 								<div className="flex items-center">
-									<Label htmlFor="password">Password</Label>
+									<FieldLabel htmlFor="password">Password</FieldLabel>
 									<a
-										href="#password"
+										href="#forgot-password"
 										className="ml-auto text-sm underline-offset-2 hover:underline"
 									>
 										Forgot your password?
 									</a>
 								</div>
 								<Input id="password" type="password" required />
-							</div>
-							<Button type="submit" className="w-full">
-								Login
-							</Button>
-							<div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
-								<span className="bg-card text-muted-foreground relative z-10 px-2">
-									Or continue with
-								</span>
-							</div>
-							<div className="grid grid-cols-3 gap-4">
-								<Button variant="outline" type="button" className="w-full">
+							</Field>
+							<Field>
+								<Button type="submit" form="login-form">
+									Login
+								</Button>
+							</Field>
+							<FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+								Or continue with
+							</FieldSeparator>
+							<Field className="grid grid-cols-3 gap-4">
+								<Button variant="outline" type="button">
 									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
 										<title>Apple</title>
 										<path
@@ -60,7 +113,7 @@ export function LoginForm({
 									</svg>
 									<span className="sr-only">Login with Apple</span>
 								</Button>
-								<Button variant="outline" type="button" className="w-full">
+								<Button variant="outline" type="button">
 									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
 										<title>Google</title>
 										<path
@@ -70,7 +123,7 @@ export function LoginForm({
 									</svg>
 									<span className="sr-only">Login with Google</span>
 								</Button>
-								<Button variant="outline" type="button" className="w-full">
+								<Button variant="outline" type="button">
 									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
 										<title>Meta</title>
 										<path
@@ -80,30 +133,28 @@ export function LoginForm({
 									</svg>
 									<span className="sr-only">Login with Meta</span>
 								</Button>
-							</div>
-							<div className="text-center text-sm">
-								Don&apos;t have an account?{" "}
-								<a href="#signup" className="underline underline-offset-4">
-									Sign up
-								</a>
-							</div>
-						</div>
+							</Field>
+							<FieldDescription className="text-center">
+								Don&apos;t have an account? <a href="/signup">Sign up</a>
+							</FieldDescription>
+						</FieldGroup>
 					</form>
-					<div className="bg-muted relative hidden md:flex items-center justify-center">
+					<div className="relative hidden bg-muted md:block">
 						<Image
 							src="/illustrations/monitor.svg"
-							alt="Login illustration"
-							width={400}
-							height={400}
+							alt="Login"
+							width={200}
+							height={200}
+							className="absolute inset-0 w-full object-cover dark:brightness-[0.2] dark:grayscale"
 						/>
 					</div>
 				</CardContent>
 			</Card>
-			<div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
+			<FieldDescription className="px-6 text-center">
 				By clicking continue, you agree to our{" "}
-				<a href="#terms">Terms of Service</a> and{" "}
-				<a href="#privacy">Privacy Policy</a>.
-			</div>
+				<a href="/terms">Terms of Service</a> and{" "}
+				<a href="/privacy">Privacy Policy</a>.
+			</FieldDescription>
 		</div>
 	)
 }
